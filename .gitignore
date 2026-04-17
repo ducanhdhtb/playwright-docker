@@ -1,5 +1,15 @@
-//.alure
-//.vscode
-//target
-//report
+# 1. Thư mục build và kết quả của Maven
+target/
 
+# 2. Thư mục chứa Report (TestNG & Allure)
+test-report/
+allure-results/
+allure-report/
+.allure/
+
+# 3. Cấu hình của trình soạn thảo (VS Code, IntelliJ)
+.vscode/
+.idea/
+
+# 4. Các file hệ thống rác (đặc biệt nếu làm việc trên Mac)
+.DS_Store
