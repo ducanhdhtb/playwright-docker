@@ -1,0 +1,2 @@
+"Status","Start Time","Stop Time","Duration in ms","Parent Suite","Suite","Sub Suite","Test Class","Test Method","Name","Description"
+"passed","Fri Apr 17 08:01:59 GMT 2026","Fri Apr 17 08:02:00 GMT 2026","764","Surefire suite","Surefire test","com.example.SimplePlaywrightTest","com.example.SimplePlaywrightTest","verifyPageTitle","verifyPageTitle",""

@@ -1,0 +1,63 @@
+# # Phiên bản cấu trúc của file Docker Compose. 
+# # (Lưu ý: Các bản Docker mới hiện nay tự động hiểu và thường báo warning dòng này, 
+# # nhưng giữ lại cũng không sao để tương thích với các máy cài Docker bản cũ).
+# version: '3.8'
+
+# # Bắt đầu danh sách các "cỗ máy" (container) mà chúng ta muốn tạo.
+# services:
+  
+#   # 'pw-tests' là TÊN tự đặt cho dịch vụ này. Bạn có thể đổi thành tên gì cũng được 
+#   # (ví dụ: automation-env, test-runner...).
+#   pw-tests:
+    
+#     # Chỉ định "Khuôn mẫu" (Image) để xây dựng lên container này.
+#     # Ở đây chúng ta mượn Image chính chủ của Microsoft, bên trong đã cài sẵn:
+#     # Hệ điều hành Linux (Jammy) + Java 17 + Maven + Chrome/Firefox/Safari.
+#     image: mcr.microsoft.com/playwright/java:v1.42.0-jammy
+    
+#     # Khu vực cấu hình ĐỒNG BỘ DỮ LIỆU (Volumes) giữa máy tính thật và container
+#     volumes:
+#       # Ánh xạ 1: Đồng bộ thư mục code hiện tại (.) vào thư mục /app trong container.
+#       # Nhờ vậy, container có thể đọc được code mới nhất của bạn mà không cần copy cứng.
+#       - .:/app
+      
+#       # Ánh xạ 2: Gắn một "ổ đĩa ảo" tên là maven-repo vào thư mục lưu trữ thư viện của Maven (/root/.m2).
+#       # Việc này giúp lưu cache (lưu nháp) các file .jar đã tải. Lần chạy sau sẽ không phải tải lại từ mạng nữa.
+#       - maven-repo:/root/.m2
+      
+#       # Ánh xạ 3: Tạo một "đường ống" dẫn thư mục report từ trong container ra ngoài máy thật.
+#       # Bên trái (./test-report) là máy của bạn, bên phải (/app/target/surefire-reports) là bên trong container.
+#       - ./test-report:/app/target/surefire-reports
+    
+#     # Xác định THƯ MỤC LÀM VIỆC MẶC ĐỊNH.
+#     # Giống như lệnh 'cd /app'. Mọi lệnh chạy trong container sau đó đều lấy đây làm gốc.
+#     working_dir: /app
+    
+#     # CÂU LỆNH CHÍNH (Trái tim của container).
+#     # Container khởi động lên là để chạy dòng lệnh này.
+#     # Lệnh chạy xong (Test xong) -> Container tự động dừng (Exited).
+#     command: mvn test
+
+# # Khai báo khu vực cấp phát bộ nhớ ảo cho Docker (liên quan đến Ánh xạ 2 ở trên)
+# volumes:
+#   # Đăng ký một ổ đĩa ảo tên là maven-repo để Docker cấp phát dung lượng trên ổ cứng thật của bạn.
+#   maven-repo:
+
+version: '3.8'
+
+services:
+  pw-tests:
+    image: mcr.microsoft.com/playwright/java:v1.42.0-jammy
+    volumes:
+      - .:/app
+      - maven-repo:/root/.m2
+      # Xuất dữ liệu test thô (file json)
+      - ./allure-results:/app/allure-results
+      # Xuất thư mục website báo cáo siêu đẹp ra ngoài
+      - ./allure-report:/app/target/site/allure-maven-plugin
+    working_dir: /app
+    # CÂU LỆNH MỚI: Dùng dấu ';' để đảm bảo dù Test có rớt (Fail) thì nó vẫn chạy lệnh vẽ Report phía sau
+    command: bash -c "mvn test; mvn allure:report"
+
+volumes:
+  maven-repo:
